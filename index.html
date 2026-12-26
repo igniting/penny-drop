@@ -13,14 +13,21 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 "Patrick Hand","Comic Sans MS",cursive;overflow-x:clip}
-main{max-width:1240px;margin:auto;padding:8px 8px 48px;display:grid;gap:44px 36px;justify-content:center;grid-template-columns:minmax(0,560px)}
-@media(min-width:1080px){main{grid-template-columns:repeat(2,minmax(0,560px))}.wide{grid-column:1/-1;justify-self:center;width:min(100%,640px)}}
+main{max-width:576px;margin:auto;padding:8px 8px 48px;display:grid;gap:44px;grid-template-columns:minmax(0,1fr)}
+/* wide screens: the script fits the panels into full rows, like a printed comic page */
+main.desk{max-width:min(1600px,max(1000px,165vh));padding:16px 32px 64px;gap:56px}
+.desk h2{font-size:44px;margin-bottom:12px}
+.desk .page{display:block;position:relative}.desk .page>svg,.desk .play{position:absolute}
+.desk .play{display:flex;flex-direction:column;justify-content:center;background:radial-gradient(#ffb200 1.6px,transparent 2px) 0 0/11px 11px,#ffd95e;color:#17112b;border-color:#17112b}
+:root[data-theme=dark] .desk .play{border-color:#fff3dc}
+.desk .play p{font:400 clamp(21px,2.1vw,32px)/1.15 Bangers,Impact,sans-serif;letter-spacing:.02em}.desk .play p:last-child{font:clamp(17px,1.4vw,21px)/1.3 "Patrick Hand","Comic Sans MS",cursive;min-height:2.6em}
+.desk .play button{border-color:#17112b;font-size:clamp(20px,1.8vw,27px)}.desk .play button:hover,.desk .play button[aria-pressed=true]{background:#17112b;color:#ffd23f}.desk #enter{font-size:clamp(26px,3vw,46px);padding:18px 26px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.page>svg,.desk .play){border-color:#fff3dc}}
 h2{font:400 30px/1.05 Bangers,Impact,sans-serif;letter-spacing:.03em;margin:0 0 8px;color:var(--hot)}
 .page{display:flex;flex-wrap:wrap;gap:8px 2%;align-content:start}.page h2{width:100%}
 svg.f{width:100%}svg.h{width:49%}
 .page>svg{display:block;height:auto;background:#fff;border:3px solid #17112b;outline:1px solid var(--bg)}
 :root[data-theme=dark] .page>svg{border-color:#fff3dc}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .page>svg{border-color:#fff3dc}}
 button{font:400 23px/1.1 Bangers,Impact,sans-serif;letter-spacing:.03em;min-height:54px;padding:8px 18px;background:#c9243a;color:#fff;border:3px solid var(--ink);cursor:pointer}
 button:hover,button[aria-pressed=true]{background:#ffd23f;color:#17112b}button:focus-visible{outline:4px dashed var(--ink);outline-offset:3px}
 .play{width:100%;border:3px solid var(--ink);padding:14px;text-align:center}.play p{margin:0 0 10px;font-size:20px}.play p:last-child{margin:10px 0 0;min-height:1.45em}.play div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
@@ -186,12 +193,16 @@ const book=(x,y,s)=>G(x,y,s,L('M-40-24L0-14L40-24V24L0 32L-40 24Z',3.2,'#fff6c9'
 const cup=(x,y,s)=>G(x,y,s,L('M-13-14H13L10 14H-10Z',2.8,STEEL)+L('M-5-22q-4-6 0-12M5-22q-4-6 0-12',2.2));
 const shop=(x,y,open)=>R(x,y,140,130,open?'#5a2b2a':'#cfe0ea',3.5)+(open?sew(x+70,y+78,.72)+R(x-4,y+112,148,18,'#a8653c',3):many(6,i=>L(`M${x+16} ${y+32+i*14}H${x+124}`,3)))+many(7,i=>`<path d="M${x-4+i*21} ${y+16}L${x+2+i*20} ${y-8}H${x+22+i*20}L${x+17+i*21} ${y+16}Z" fill="${i%2?'#fff':'#e23b45'}" stroke="#000" stroke-width="2"/>`);
 
-/* ---------- the comic: [width, height, scene for screen readers, drawing] ---------- */
+const WIDE=1000; // width of the two extra-wide drawings
+/* ---------- the comic: [width, height, scene for screen readers, drawing, id, wide-screen drawing] ---------- */
 const pages=[
 ['',[
  ['f',540,'Cover. A huge one-rupee coin falls through the night while small green birds circle it. Nandini looks up.',()=>night+many(9,i=>L(`M${40+i*42} 0V${70+(i*53)%130}`,1.4,'none','#fff'))+coin(200,262,96)+
    [[62,190,1.1,0],[338,176,1.2,1],[52,318,.9,0,'note'],[352,300,.95,1,'note'],[112,132,.75,0],[300,120,.7,1]].map((b,i)=>lit(bird(b[0],b[1],b[2],b[3],b[4],i%2))).join('')+
-   sfx(200,86,'PENNY DROP',82)+`<path d="M0 540V470Q200 380 400 470V540Z" fill="url(#d3)"/>`+lit(P('nan',200,452,1.15,'shock',0))+cap(10,506,'It all started with one rupee.')]]],
+   sfx(200,86,'PENNY DROP',82)+`<path d="M0 540V470Q200 380 400 470V540Z" fill="url(#d3)"/>`+lit(P('nan',200,452,1.15,'shock',0))+cap(10,506,'It all started with one rupee.'),'',
+   ()=>`<rect x="-300" width="1000" height="540" ${`fill="${inks.p[7]}"`}/>`+many(24,i=>L(`M${-286+i*42} 0V${60+(i*53)%150}`,1.4,'none','#fff'))+coin(200,272,104)+
+   [[62,200,1.1,0],[338,186,1.2,1],[52,328,.9,0,'note'],[352,310,.95,1,'note'],[-70,170,1.5,0,'note'],[474,150,1.4,1],[-190,290,1.9,0],[592,276,2,1,'note'],[-110,400,1.2,0,'note'],[486,436,1.2,1],[-230,130,1,0],[640,130,.9,1]].map((b,i)=>lit(bird(b[0],b[1],b[2],b[3],b[4],i%2))).join('')+
+   sfx(200,112,'PENNY DROP',122)+`<path d="M-300 540V500Q200 340 700 500V540Z" fill="url(#d3)"/>`+lit(P('nan',200,452,1.15,'shock',0))+cap(-284,500,'It all started with one rupee.',{z:22})]]],
 ['Diwali night, 10:31',[
  ['f',470,'Five people around a table, seen from the ceiling. There are two steel flasks in the middle.',()=>night+`<ellipse cx="200" cy="246" rx="112" ry="126" fill="url(#d1)" stroke="#fff" stroke-width="4"/>`+[['url(#kurta)',-1.57],['#3d9be0',-.32],['url(#sari)',.94],['url(#stripe)',2.2],['url(#khaki)',3.46]].map(([f,a])=>above(200,246,140,a,f)).join('')+
    [[172,236],[214,258]].map(([x,y])=>`<circle cx="${x+4}" cy="${y+5}" r="18"/><circle cx="${x}" cy="${y}" r="18" fill="#fff" stroke="#000" stroke-width="3"/><circle cx="${x}" cy="${y}" r="10" fill="url(#d2)" stroke="#000" stroke-width="2"/>`).join('')+top('There were five of us at the table that night. Outside, the whole city was celebrating Diwali.')+bot('And one of us was working for the thieves.',470)],
@@ -269,7 +280,8 @@ const pages=[
  ['f',300,'Nandini stands alone in a circle of light.',()=>night+'<path d="M70 0H150L196 300H16Z" fill="#fff1d2" opacity=".28"/><ellipse cx="106" cy="282" rx="88" ry="16" fill="#fff1d2" opacity=".5"/>'+lit(full('nan',106,122,.47,'worry',.4))+say(272,48,'There’s something else. I saw|that first ₹1 go out at 11:08.|Nobody else did, and I didn’t|tell anyone that night.',142,132,16)],
  ['f',226,'Farhan has opened his small notebook.',()=>'<rect width="400" height="226" fill="url(#d1)"/>'+P('far',150,152,1.05,'shock',.3)+book(230,196,1.2)+arm(208,226,214,224,204,206,'#3d9be0',14,'far')+say(270,16,'Sorry, but… then|how did HE know?',182,120,20)],
  ['f',190,'The page of Farhan’s notebook.',()=>'<rect width="400" height="190" fill="#fff"/>'+many(7,i=>L(`M0 ${36+i*28}H400`,1,'none','#8cb8e0'))+L('M44 0V190',1.6,'none','#e23b45')+lines(['2 a.m. Mr Vohra said:'],58,58,23,'#17112b','start')+lines(['“₹1 at 11:08, to see if it works.”'],58,98,23,'#17112b','start')+'<ellipse cx="134" cy="92" rx="33" ry="20" fill="none" stroke="#d32638" stroke-width="4.5"/>'+code('2 a.m. Mr Vohra said: ₹1 at 11:08, to see if it works.')+bot('Nobody said a word.',190)],
- ['f',430,'Vohra smiles, half in shadow, holding out his steel flask.',()=>night+burst(200,210,40,'#93d530')+lit(P('voh',200,196,2,'sly',0))+'<path d="M200 60V430H400V0H200Z" fill="#0b2a22" opacity=".72"/>'+top('At 2 a.m., I was the only one who knew about 11:08. And I hadn’t told anyone.')+bot('It was the nice man with the coffee.',430)]]],
+ ['f',430,'Vohra smiles, half in shadow, holding out his steel flask.',()=>night+burst(200,210,40,'#93d530')+lit(P('voh',200,196,2,'sly',0))+'<path d="M200 60V430H400V0H200Z" fill="#0b2a22" opacity=".72"/>'+top('At 2 a.m., I was the only one who knew about 11:08. And I hadn’t told anyone.')+bot('It was the nice man with the coffee.',430),'',
+   ()=>`<rect x="-300" width="1000" height="430" fill="${inks.t[7]}"/>`+G(200,210,1.7,burst(0,0,40,'#93d530'))+lit(P('voh',200,196,2,'sly',0))+'<path d="M200 0V430H700V0Z" fill="#0b2a22" opacity=".72"/>'+cap(-284,16,'At 2 a.m., I was the only one who knew|about 11:08. And I hadn’t told anyone.',{z:22})+cap(684,382,'It was the nice man with the coffee.',{z:22,r:1})]]],
 ['How do we catch him?',[
  ['f',198,'Naik in front of four security reports.',()=>'<rect width="400" height="198" fill="url(#d2)"/>'+many(4,i=>`<g transform="rotate(${[-7,3,-2,5][i]} ${46+i*62} 130)">${sheet(46+i*62,132,1.05,L('M-9 16Q-3 8 0 14Q3 8 11 15Q3 13 0 22Q-3 13-9 16Z',1,THIEF))}</g>`)+P('nai',330,132,.86,'sly',-.5)+say(196,8,'And guess who checked the other three|companies? Him! But we still can’t prove it.',310,94,16)],
  ['f',254,'A coin goes to an account, then to a phone, and a hand-drawn eye looks at it.',()=>'<rect width="400" height="238" fill="#fff"/>'+coin(56,138,32)+arr(96,138,126,138)+R(132,108,112,58,'#fff',3.5)+lab(188,133,'Bank account|…0417')+arr(250,138,280,138)+phone(312,138,1.05,'<text y="3" font-family="Bangers,Impact" font-size="17" text-anchor="middle">₹1</text>')+L('M344 138Q364 118 386 138Q364 158 344 138Z',3,'#fff')+'<circle cx="365" cy="138" r="7" fill="#4f9f22"/>'+top('That first ₹1 always goes to the same account. And when it gets there, the bank sends a text.')+bot('So if we find the phone that gets that text, we’ve got him.',254)],
@@ -327,11 +339,55 @@ const pages=[
 // one mood letter per panel
 const moodOf=['p','ppc','cccccc','wccwrrcrr','rtrrrcrcrrtcr','wwwwc','wwtwwccrw','crrprccc','cwwcccrccwccwt','ccww','cwwtrw','ppppppcrrrptt','ppccppprttrr','tccwppwrtcc'];
 const main=document.getElementById('comic');
-const draw=()=>{main.innerHTML=pages.map(([t,ps],i)=>`<section class="page${i?'':' wide'}">${t?`<h2>${t}</h2>`:'<h1 style="position:absolute;clip-path:inset(50%);margin:0">Penny Drop</h1>'}${ps.map(([c,h,alt,f,id],n)=>{if(c=='html')return h;words=[];const g=tint(f(),moodOf[i][n]);return `<svg class="${c}"${id?` id="${id}"`:''} viewBox="0 0 ${c=='f'?400:196} ${h}" role="img" style="background:${g.includes(k7(moodOf[i][n]))?"#ffe67a":inks[moodOf[i][n]][0]}" aria-label="${(alt+' '+words.join(' ')).replace(/"/g,'')}">${g}</svg>`}).join('')}</section>`).join('')};
+let desk=false;
+const draw=()=>{main.innerHTML=pages.map(([t,ps],i)=>`<section class="page">${t?`<h2>${t}</h2>`:'<h1 style="position:absolute;clip-path:inset(50%);margin:0">Penny Drop</h1>'}${ps.map(([c,h,alt,f,id,wf],n)=>{if(c=='html')return h;words=[];const wd=desk&&wf,g=tint((wd?wf:f)(),moodOf[i][n]);return `<svg class="${c}"${id?` id="${id}"`:''} viewBox="${wd?`${200-WIDE/2} 0 ${WIDE}`:`0 0 ${c=='f'?400:196}`} ${h}" role="img" style="background:${g.includes(k7(moodOf[i][n]))?"#ffe67a":inks[moodOf[i][n]][0]}" aria-label="${(alt+' '+words.join(' ')).replace(/"/g,'')}">${g}</svg>`}).join('')}</section>`).join('')};
 // panels move only while they are on screen
 const seen=new IntersectionObserver(e=>e.forEach(x=>x.target.classList.toggle('on',x.isIntersecting)));
-const start=()=>{draw();seen.disconnect();main.querySelectorAll('.page>svg').forEach(x=>seen.observe(x))};
+/* ---------- wide-screen layout ----------
+   A row is one or more columns of equal height that fill the full width. Only the last column may hold
+   a stack, so the order is always: left to right, then down. Every height is a*width+b. */
+const GAP=12,EDGE=6,PLAY=.32;
+const unitsOf=(ps,els)=>{const u=[];ps.forEach(([c,h,,,id,wf],i)=>{
+  if(c=='html')u.push({els:[els[i]],play:1});
+  else if(c=='h'&&u.at(-1)?.half)Object.assign(u.at(-1),{els:[...u.at(-1).els,els[i]],half:0});
+  else if(c=='h')u.push({els:[els[i]],half:1,a:h/392,b:EDGE-(GAP/2+EDGE)*h/196,k:400});
+  else{const w=wf?WIDE:400;u.push({els:[els[i]],a:h/w,b:EDGE-EDGE*h/w,k:w,solo:!!wf,fresh:id=='ting'})}});return u};
+// fit columns of units into width W; gives the row height and each column's width
+const fit=(cols,W)=>{if(cols.length==1&&cols[0].length==1&&cols[0][0].play)return{H:270,ws:[W]}; // a strip of its own
+  const P=cols.some(c=>c[0].play)?W*PLAY:0;let room=W-GAP*(cols.length-1)-P,inv=0;
+  const m=cols.map(c=>{if(c[0].play)return null;const a=c.reduce((t,u)=>t+u.a,0),b=c.reduce((t,u)=>t+u.b,GAP*(c.length-1));inv+=1/a;room+=b/a;return[a,b]});
+  const H=room/inv;return{H,ws:m.map(q=>q?(H-q[1])/q[0]:P)}};
+const costOf=(cols,W,cap)=>{const all=cols.flat();
+  if(all.some(u=>u.solo))return all.length==1?0:1e9;
+  if(all.some((u,i)=>i&&u.fresh))return 1e9;
+  if(all.length==1&&all[0].play)return 9;
+  if(cols.some(c=>c[0].play)&&(cols.length<2||cols.some(c=>c.length>1&&c.some(u=>u.play))))return 1e9;
+  const{H,ws}=fit(cols,W);if(ws.some(w=>w<120)||cols.some(c=>c[0].play)&&H<270)return 1e9;
+  const aim=Math.min(1.4,Math.max(1,W/900)),low=Math.min(1.05,W/800); // best and smallest comfortable drawing scale
+  let t=H>cap?((H-cap)/60)**2:0;
+  cols.forEach((c,i)=>c.forEach(u=>{if(u.play)return;const s=ws[i]/400;t+=Math.log(s/aim)**2*4+(s<low?((low-s)*16)**2:0)+(s>2.1?((s-2.1)*5)**2:0)}));return t};
+const rowsOf=(u,W,cap)=>{const best=[{t:0,rows:[]}];
+  for(let e=1;e<=u.length;e++){for(let s=Math.max(0,e-6);s<e;s++)for(let k=1;k<=Math.min(3,e-s);k++){
+    const cols=u.slice(s,s+e-s-k).map(q=>[q]).concat([u.slice(e-k,e)]);if(cols.length>4||!best[s])continue;
+    const t=best[s].t+costOf(cols,W,cap);if(!best[e]||t<best[e].t)best[e]={t,rows:[...best[s].rows,cols]}}}
+  return best[u.length].rows};
+const place=(el,x,y,w,h)=>Object.assign(el.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+const layout=()=>{if(!desk)return;const W=main.firstElementChild.clientWidth,cap=Math.max(560,innerHeight*.88);
+  pages.forEach(([,ps],i)=>{const sec=main.children[i],[head,...els]=sec.children;let y=i?head.offsetHeight+12:0;
+    for(const cols of rowsOf(unitsOf(ps,els),W,cap)){const{H,ws}=fit(cols,W);let x=0;
+      cols.forEach((c,j)=>{let v=y;c.forEach(u=>{const w=ws[j],h=u.play?H:u.a*w+u.b;
+        if(u.els.length>1){const q=(w-GAP)/2;place(u.els[0],x,v,q,h);place(u.els[1],x+q+GAP,v,q,h)}else place(u.els[0],x,v,w,h);v+=h+GAP});x+=ws[j]+GAP});
+      y+=H+GAP}
+    sec.style.height=y-GAP+'px'})};
+const start=()=>{desk=innerWidth>=760;main.classList.toggle('desk',desk);draw();layout();seen.disconnect();main.querySelectorAll('.page>svg').forEach(x=>seen.observe(x))};
 start();
+// on resize, keep the panel being read in place
+let lastW=main.firstElementChild.clientWidth;
+addEventListener('resize',()=>{const w=main.firstElementChild.clientWidth;if(w==lastW&&(innerWidth>=760)==desk)return;
+  const all=()=>[...main.querySelectorAll('.page>svg,.play')],a=all(),n=a.findIndex(x=>x.getBoundingClientRect().bottom>innerHeight*.3),from=n<0?0:a[n].getBoundingClientRect().top;
+  if((innerWidth>=760)!=desk)start();else layout();
+  lastW=main.firstElementChild.clientWidth;
+  if(n>=0&&scrollY>0)scrollBy({top:all()[n].getBoundingClientRect().top-from,behavior:'instant'})});
 Promise.all([document.fonts.load('17px "Patrick Hand"'),document.fonts.load('40px Bangers')]).then(start).catch(()=>{});
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const go=(id,at='center')=>document.getElementById(id).scrollIntoView({block:at,behavior:calm.matches?'auto':'smooth'});
